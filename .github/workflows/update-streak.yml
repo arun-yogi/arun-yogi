@@ -1,28 +1,37 @@
-name: Update Streak Badge
+name: Update profile cards
 
 permissions:
   contents: write
 
 on:
   schedule:
-    - cron: '0 0 * * *'
+    - cron: '0 0 * * *'   # 05:45 Nepal time
   workflow_dispatch:
 
 jobs:
-  update-cache-buster:
+  update-cards:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repo
         uses: actions/checkout@v4
 
-      - name: Update cache-buster in README
+      - name: Generate top languages card
+        uses: stats-organization/github-readme-stats-action@v2
+        with:
+          card: top-langs
+          options: username=arun-yogi&layout=donut&theme=dark&hide_border=true&langs_count=5&card_width=300
+          path: profile/top-langs.svg
+          token: ${{ secrets.STATS_TOKEN }}
+          fail_on_error: true
+
+      - name: Update streak cache-buster in README
         run: |
           sed -i "s/cb=[0-9]*/cb=$(date +%Y%m%d)/" README.md
 
       - name: Commit and push if changed
         run: |
           git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add README.md
-          git diff --quiet && git diff --staged --quiet || git commit -m "Auto-update streak badge cache-buster"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md profile/top-langs.svg
+          git diff --staged --quiet || git commit -m "Update profile cards"
           git push
